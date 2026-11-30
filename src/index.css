@@ -54,7 +54,7 @@ button {
   inset: 0;
   z-index: 2;
 
-  /* Allow dragging the 3D model through empty UI areas */
+  /* Allow mouse interactions through empty UI areas */
   pointer-events: none;
 }
 
@@ -129,17 +129,26 @@ button {
   color: #b0bcb2;
 }
 
-/* ---------- TOP-RIGHT PROTOTYPE LABEL ---------- */
+/* ---------- TOP-RIGHT PROTOTYPE SELECTOR ---------- */
 
-.prototype-label {
+.prototype-selector {
   position: absolute;
   top: 7%;
   right: 4%;
+  z-index: 10;
+
+  min-width: 285px;
+  pointer-events: auto;
+}
+
+.prototype-label {
+  position: relative;
 
   display: flex;
   align-items: center;
   gap: 22px;
 
+  width: 100%;
   padding: 16px 25px;
 
   background: rgba(225, 245, 225, 0.055);
@@ -148,18 +157,126 @@ button {
 
   border: 1px solid rgba(235, 255, 235, 0.17);
   border-radius: 14px;
+
+  color: #f1f2eb;
+  text-align: left;
+
+  cursor: pointer;
+
+  transition:
+    background 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.prototype-label:hover {
+  background: rgba(225, 245, 225, 0.09);
+  border-color: rgba(235, 255, 235, 0.3);
+}
+
+.prototype-label:focus-visible {
+  outline: 2px solid #a3ce8e;
+  outline-offset: 3px;
 }
 
 .prototype-symbol {
+  flex-shrink: 0;
   font-size: 32px;
   line-height: 1;
   color: #c5d5c6;
 }
 
-.prototype-label p {
-  margin: 7px 0 0;
+.prototype-text {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: 1;
+}
+
+.prototype-name {
+  white-space: nowrap;
   font-size: 17px;
   font-weight: 400;
+}
+
+.prototype-chevron {
+  color: #b4c9b6;
+  font-size: 18px;
+
+  transition: transform 0.25s ease;
+}
+
+.prototype-chevron.open {
+  transform: rotate(180deg);
+}
+
+/* ---------- PROTOTYPE DROPDOWN ---------- */
+
+.prototype-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+
+  width: 100%;
+  padding: 7px;
+
+  z-index: 20;
+  pointer-events: auto;
+
+  animation: dropdown-appear 0.2s ease both;
+}
+
+.prototype-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  width: 100%;
+  padding: 15px 16px;
+
+  background: transparent;
+  border: none;
+  border-radius: 9px;
+
+  color: #dce8dc;
+  text-align: left;
+  font-size: 14px;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.prototype-option:hover {
+  background: rgba(225, 245, 225, 0.1);
+}
+
+.prototype-option.selected {
+  background: rgba(205, 240, 200, 0.13);
+  color: #ffffff;
+}
+
+.prototype-option:focus-visible {
+  outline: 2px solid #a3ce8e;
+  outline-offset: -2px;
+}
+
+.option-check {
+  color: #a3ce8e;
+  font-size: 17px;
+}
+
+@keyframes dropdown-appear {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* ---------- LEFT-SIDE NAVIGATION ---------- */
@@ -318,36 +435,22 @@ button {
   }
 }
 
-/* ---------- TEMPORARY CAMERA EDITOR ---------- */
+/* ---------- MODEL LOADING STATUS ---------- */
 
-.capture-camera {
-  position: absolute;
-  top: 25px;
-  left: 50%;
-  z-index: 10;
+.model-status {
+  min-width: 200px;
+  padding: 18px 24px;
 
-  transform: translateX(-50%);
-
-  padding: 12px 22px;
-
-  background: rgba(180, 225, 180, 0.13);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-
-  border: 1px solid rgba(200, 255, 200, 0.25);
-  border-radius: 10px;
+  background: rgba(20, 39, 29, 0.92);
+  border: 1px solid rgba(235, 255, 235, 0.2);
+  border-radius: 12px;
 
   color: #f1f2eb;
+  text-align: center;
   font-size: 14px;
+  line-height: 1.7;
 
-  cursor: pointer;
-  pointer-events: auto;
-
-  transition: background 0.2s ease;
-}
-
-.capture-camera:hover {
-  background: rgba(180, 225, 180, 0.23);
+  white-space: nowrap;
 }
 
 /* ---------- SMALLER SCREENS ---------- */
@@ -366,10 +469,37 @@ button {
     font-size: 12px;
   }
 
-  .prototype-label {
+  .prototype-selector {
     top: 115px;
     right: 25px;
+    min-width: 220px;
+  }
+
+  .prototype-label {
     padding: 10px 14px;
+    gap: 12px;
+  }
+
+  .prototype-symbol {
+    font-size: 25px;
+  }
+
+  .prototype-name {
+    font-size: 13px;
+  }
+
+  .prototype-text {
+    gap: 5px;
+  }
+
+  .small-label {
+    font-size: 8px;
+    letter-spacing: 1.5px;
+  }
+
+  .prototype-option {
+    padding: 12px;
+    font-size: 12px;
   }
 
   .feature-navigation {
@@ -409,15 +539,5 @@ button {
 
   .interaction-hint {
     display: none;
-  }
-
-  .capture-camera {
-    top: 15px;
-    left: auto;
-    right: 15px;
-    transform: none;
-
-    padding: 9px 12px;
-    font-size: 12px;
   }
 }

@@ -1,7 +1,26 @@
 
-import { useState, useRef, useEffect } from 'react'
+import { Component, Suspense, useState, useRef, useEffect } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { CameraControls, useGLTF } from '@react-three/drei'
+import { CameraControls, useGLTF, Html } from '@react-three/drei'
+
+// -----------------------------------------
+// PROTOTYPE DATA
+// -----------------------------------------
+
+const prototypes = [
+  {
+    id: 'prototype1',
+    number: '01',
+    name: 'Prototype 1',
+    modelPath: '/models/SemaModel.glb'
+  },
+  {
+    id: 'prototype2',
+    number: '02',
+    name: 'Prototype 2',
+    modelPath: '/models/benchproto.glb'
+  }
+]
 
 // -----------------------------------------
 // FEATURE DATA
@@ -47,7 +66,7 @@ const features = [
 
 // -----------------------------------------
 // CAMERA PRESETS
-// Your five manually captured positions
+// Currently shared by both prototypes
 // -----------------------------------------
 
 const cameraPresets = {
@@ -74,11 +93,11 @@ const cameraPresets = {
 }
 
 // -----------------------------------------
-// 3D PAVILION + FLOATING ANIMATION
+// 3D MODEL + FLOATING ANIMATION
 // -----------------------------------------
 
-function Pavilion() {
-  const { scene } = useGLTF('/models/SemaModel.glb')
+function Pavilion({ modelPath }) {
+  const { scene } = useGLTF(modelPath)
   const group = useRef(null)
 
   useFrame((state) => {
@@ -98,6 +117,38 @@ function Pavilion() {
 }
 
 // -----------------------------------------
+// MODEL LOADING ERROR HANDLING
+// -----------------------------------------
+
+class ModelErrorBoundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  componentDidCatch(error) {
+    console.error('Failed to load 3D model:', error)
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <Html center>
+          <div className="model-status">
+            Failed to load model.
+            <br />
+            Check the GLB file path.
+          </div>
+        </Html>
+      )
+    }
+
+    return this.props.children
+  }
+}
+
+// -----------------------------------------
 // CAMERA CONTROLLER
 // -----------------------------------------
 
@@ -109,7 +160,6 @@ function CameraRig({ controlsRef }) {
 
     const preset = cameraPresets.overview
 
-    // Start at our chosen overview position
     controls.setLookAt(
       ...preset.position,
       ...preset.target,
@@ -131,34 +181,113 @@ function CameraRig({ controlsRef }) {
 // -----------------------------------------
 
 function App() {
+  // Selected feature
   const [activeId, setActiveId] = useState('overview')
-  const cameraControlsRef = useRef(null)
 
+  // Selected prototype
+  const [activePrototypeId, setActivePrototypeId] =
+    useState('prototype1')
+
+  // Dropdown visibility
+  const [prototypeMenuOpen, setPrototypeMenuOpen] =
+    useState(false)
+
+  // References
+  const cameraControlsRef = useRef(null)
+  const prototypeSelectorRef = useRef(null)
+
+  // Current feature
   const activeFeature = features.find(
     (feature) => feature.id === activeId
   )
+
+  // Current prototype
+  const activePrototype = prototypes.find(
+    (prototype) => prototype.id === activePrototypeId
+  ) || prototypes[0]
 
   // ---------------------------------------
   // CAMERA NAVIGATION
   // ---------------------------------------
 
   const moveToFeature = (featureId) => {
-    // Update the interface
     setActiveId(featureId)
 
-    // Find the camera preset
     const preset = cameraPresets[featureId]
     const controls = cameraControlsRef.current
 
     if (!preset || !controls) return
 
-    // Smoothly animate to the selected view
     controls.setLookAt(
       ...preset.position,
       ...preset.target,
       true
     )
   }
+
+  // ---------------------------------------
+  // SWITCH BETWEEN PROTOTYPES
+  // ---------------------------------------
+
+  const switchPrototype = (prototypeId) => {
+    // Close dropdown
+    setPrototypeMenuOpen(false)
+
+    // Do nothing if selecting the current model
+    if (prototypeId === activePrototypeId) return
+
+    // Load selected prototype
+    setActivePrototypeId(prototypeId)
+
+    // Reset selected feature
+    setActiveId('overview')
+
+    // Reset camera to overview position
+    const controls = cameraControlsRef.current
+    const preset = cameraPresets.overview
+
+    if (controls) {
+      controls.setLookAt(
+        ...preset.position,
+        ...preset.target,
+        true
+      )
+    }
+  }
+
+  // ---------------------------------------
+  // CLOSE DROPDOWN ON OUTSIDE CLICK / ESC
+  // ---------------------------------------
+
+  useEffect(() => {
+    if (!prototypeMenuOpen) return
+
+    const handleOutsideClick = (event) => {
+      if (
+        prototypeSelectorRef.current &&
+        !prototypeSelectorRef.current.contains(event.target)
+      ) {
+        setPrototypeMenuOpen(false)
+      }
+    }
+
+    const handleEscape = (event) => {
+      if (event.key === 'Escape') {
+        setPrototypeMenuOpen(false)
+      }
+    }
+
+    document.addEventListener('pointerdown', handleOutsideClick)
+    document.addEventListener('keydown', handleEscape)
+
+    return () => {
+      document.removeEventListener(
+        'pointerdown',
+        handleOutsideClick
+      )
+      document.removeEventListener('keydown', handleEscape)
+    }
+  }, [prototypeMenuOpen])
 
   // ---------------------------------------
   // APPLICATION LAYOUT
@@ -182,7 +311,23 @@ function App() {
             intensity={2}
           />
 
-          <Pavilion />
+          {/* Dynamic model loading */}
+          <ModelErrorBoundary key={activePrototype.modelPath}>
+            <Suspense
+              fallback={
+                <Html center>
+                  <div className="model-status">
+                    Loading prototype...
+                  </div>
+                </Html>
+              }
+            >
+              <Pavilion
+                key={activePrototype.modelPath}
+                modelPath={activePrototype.modelPath}
+              />
+            </Suspense>
+          </ModelErrorBoundary>
 
           <CameraRig controlsRef={cameraControlsRef} />
         </Canvas>
@@ -202,16 +347,76 @@ function App() {
           <p>Interactive Prototype Showcase</p>
         </header>
 
-        {/* TOP-RIGHT PROTOTYPE LABEL */}
-        <div className="prototype-label">
-          <span className="prototype-symbol">◇</span>
+        {/* TOP-RIGHT PROTOTYPE DROPDOWN */}
+        <div
+          className="prototype-selector"
+          ref={prototypeSelectorRef}
+        >
+          <button
+            type="button"
+            className="prototype-label"
+            aria-expanded={prototypeMenuOpen}
+            aria-controls="prototype-options"
+            onClick={() =>
+              setPrototypeMenuOpen(!prototypeMenuOpen)
+            }
+          >
+            <span className="prototype-symbol">◇</span>
 
-          <div>
-            <span className="small-label">
-              CURRENT PROTOTYPE
+            <span className="prototype-text">
+              <span className="small-label">
+                CURRENT PROTOTYPE
+              </span>
+
+              <span className="prototype-name">
+                {activePrototype.number} / {activePrototype.name}
+              </span>
             </span>
-            <p>01 / Shared Habitat</p>
-          </div>
+
+            <span
+              className={`prototype-chevron ${
+                prototypeMenuOpen ? 'open' : ''
+              }`}
+              aria-hidden="true"
+            >
+              ▾
+            </span>
+          </button>
+
+          {/* Dropdown options */}
+          {prototypeMenuOpen && (
+            <div
+              id="prototype-options"
+              className="prototype-menu glass"
+              aria-label="Choose prototype"
+            >
+              {prototypes.map((prototype) => (
+                <button
+                  key={prototype.id}
+                  type="button"
+                  className={`prototype-option ${
+                    activePrototypeId === prototype.id
+                      ? 'selected'
+                      : ''
+                  }`}
+                  aria-pressed={
+                    activePrototypeId === prototype.id
+                  }
+                  onClick={() =>
+                    switchPrototype(prototype.id)
+                  }
+                >
+                  <span>
+                    {prototype.number} / {prototype.name}
+                  </span>
+
+                  {activePrototypeId === prototype.id && (
+                    <span className="option-check">✓</span>
+                  )}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* FEATURE NAVIGATION */}
