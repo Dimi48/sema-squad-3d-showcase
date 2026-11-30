@@ -19,6 +19,12 @@ const prototypes = [
     number: '02',
     name: 'Prototype 2',
     modelPath: '/models/benchproto.glb'
+  },
+  {
+    id: 'prototype3',
+    number: '03',
+    name: 'Prototype 3',
+    modelPath: '/models/SeMa_Cutaway_Guano_Pavilion.glb'
   }
 ]
 
@@ -66,7 +72,7 @@ const features = [
 
 // -----------------------------------------
 // CAMERA PRESETS
-// Currently shared by both prototypes
+// Currently shared by all three prototypes
 // -----------------------------------------
 
 const cameraPresets = {
