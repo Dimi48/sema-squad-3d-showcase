@@ -5,34 +5,66 @@ import { CameraControls, useGLTF, Html } from '@react-three/drei'
 
 // -----------------------------------------
 // PROTOTYPE DATA
+// Display order: old 2 -> old 1 -> old 3
+// Internal IDs and GLB paths stay unchanged
 // -----------------------------------------
 
 const prototypes = [
   {
-    id: 'prototype1',
+    id: 'prototype2',
     number: '01',
-    name: 'Prototype 1',
-    modelPath: '/models/SemaModel.glb'
+    name: 'Bench & Lantern',
+    modelPath: '/models/benchproto.glb'
   },
   {
-    id: 'prototype2',
+    id: 'prototype1',
     number: '02',
-    name: 'Prototype 2',
-    modelPath: '/models/benchproto.glb'
+    name: 'Bat Canopy',
+    modelPath: '/models/SemaModel.glb'
   },
   {
     id: 'prototype3',
     number: '03',
-    name: 'Prototype 3',
+    name: 'Bat Habitat Pavilion',
     modelPath: '/models/SeMa_Cutaway_Guano_Pavilion.glb'
   }
 ]
 
 // -----------------------------------------
-// FEATURE DATA
+// PROTOTYPE 1: BENCH & LANTERN
+// Original model ID: prototype2
 // -----------------------------------------
 
-const features = [
+const benchLanternFeatures = [
+  {
+    id: 'overview',
+    number: '01',
+    label: 'Overview',
+    description:
+      'This concept explores how everyday public furniture can create opportunities for people to engage with urban wildlife. By combining a traditional park bench with a decorative streetlamp and bat-inspired elements, the design aims to bring attention to the often-overlooked animals that share our cities.'
+  },
+  {
+    id: 'bench',
+    number: '02',
+    label: 'Bench',
+    description:
+      'A traditional wooden bench provides a familiar place for people to sit, rest, and observe their surroundings. Its recognizable design makes the concept approachable within a public environment.'
+  },
+  {
+    id: 'lamp',
+    number: '03',
+    label: 'Lamp & Bats',
+    description:
+      'A Victorian-inspired streetlamp and sculptural bat elements introduce the more-than-human perspective. The design uses familiar urban furniture to encourage curiosity and awareness about bats living alongside people.'
+  }
+]
+
+// -----------------------------------------
+// PROTOTYPE 2: BAT CANOPY
+// Original model ID: prototype1
+// -----------------------------------------
+
+const batCanopyFeatures = [
   {
     id: 'overview',
     number: '01',
@@ -71,11 +103,78 @@ const features = [
 ]
 
 // -----------------------------------------
-// CAMERA PRESETS
-// Currently shared by all three prototypes
+// PROTOTYPE 3: BAT HABITAT PAVILION
 // -----------------------------------------
 
-const cameraPresets = {
+const batHabitatFeatures = [
+  {
+    id: 'overview',
+    number: '01',
+    label: 'Overview',
+    description:
+      'A bat-inspired public furniture concept combining sheltered seating with an integrated bat habitat. The design explores how humans and urban wildlife can share the same space.'
+  },
+  {
+    id: 'drawer',
+    number: '02',
+    label: 'Guano Drawer',
+    description:
+      'A removable collection tray is integrated into the base of the structure. It is designed to collect bat droppings and allow easier maintenance of the proposed habitat.'
+  },
+  {
+    id: 'awareness',
+    number: '03',
+    label: 'Awareness Panel',
+    description:
+      'An educational panel on the rear of the structure introduces visitors to urban bats, their ecological importance, and the value of protecting their habitats.'
+  },
+  {
+    id: 'entrance',
+    number: '04',
+    label: 'Bat Entrance',
+    description:
+      'The bat-wing-inspired canopy incorporates a sheltered entrance leading into the internal roosting compartments, exploring how habitat can be integrated into public furniture.'
+  }
+]
+
+// -----------------------------------------
+// FEATURES BY INTERNAL MODEL ID
+// -----------------------------------------
+
+const featuresByPrototype = {
+  prototype1: batCanopyFeatures,
+  prototype2: benchLanternFeatures,
+  prototype3: batHabitatFeatures
+}
+
+// -----------------------------------------
+// PROTOTYPE 1 CAMERA PRESETS
+// BENCH & LANTERN
+// FINAL CAPTURED COORDINATES
+// -----------------------------------------
+
+const benchLanternCameraPresets = {
+  overview: {
+    position: [3.713, 2.244, 5.132],
+    target: [0, 1.2, 0]
+  },
+  bench: {
+    position: [-4.301, 2.103, 3.776],
+    target: [0, 1.2, 0]
+  },
+  lamp: {
+    position: [1.413, 4.228, 1.519],
+    target: [0, 1.2, 0]
+  }
+}
+
+// -----------------------------------------
+// PROTOTYPE 2 CAMERA PRESETS
+// BAT CANOPY
+// EXISTING CAMERA POSITIONS
+// -----------------------------------------
+
+const batCanopyCameraPresets = {
   overview: {
     position: [3.713, 2.244, 5.132],
     target: [0, 1.2, 0]
@@ -97,6 +196,50 @@ const cameraPresets = {
     target: [0, 1.2, 0]
   }
 }
+
+// -----------------------------------------
+// PROTOTYPE 3 CAMERA PRESETS
+// BAT HABITAT PAVILION
+// PREVIOUSLY CAPTURED POSITIONS
+// -----------------------------------------
+
+const batHabitatCameraPresets = {
+  overview: {
+    position: [3.713, 2.244, 5.132],
+    target: [0, 1.2, 0]
+  },
+  drawer: {
+    position: [-3.382, 1.23, 3.499],
+    target: [0, 1.2, 0]
+  },
+  awareness: {
+    position: [-2.382, 1.701, -4.291],
+    target: [0, 1.2, 0]
+  },
+  entrance: {
+    position: [-4.856, 2.069, -0.055],
+    target: [0, 1.2, 0]
+  }
+}
+
+// -----------------------------------------
+// CAMERA PRESETS BY INTERNAL MODEL ID
+// -----------------------------------------
+
+const cameraPresetsByPrototype = {
+  prototype1: batCanopyCameraPresets,
+  prototype2: benchLanternCameraPresets,
+  prototype3: batHabitatCameraPresets
+}
+
+// -----------------------------------------
+// INITIAL MODEL AND CAMERA
+// -----------------------------------------
+
+const INITIAL_PROTOTYPE_ID = 'prototype2'
+
+const INITIAL_CAMERA =
+  cameraPresetsByPrototype[INITIAL_PROTOTYPE_ID].overview
 
 // -----------------------------------------
 // 3D MODEL + FLOATING ANIMATION
@@ -164,11 +307,9 @@ function CameraRig({ controlsRef }) {
 
     if (!controls) return
 
-    const preset = cameraPresets.overview
-
     controls.setLookAt(
-      ...preset.position,
-      ...preset.target,
+      ...INITIAL_CAMERA.position,
+      ...INITIAL_CAMERA.target,
       false
     )
   }, [controlsRef])
@@ -187,14 +328,15 @@ function CameraRig({ controlsRef }) {
 // -----------------------------------------
 
 function App() {
-  // Selected feature
-  const [activeId, setActiveId] = useState('overview')
-
-  // Selected prototype
+  // Start with Bench & Lantern
   const [activePrototypeId, setActivePrototypeId] =
-    useState('prototype1')
+    useState(INITIAL_PROTOTYPE_ID)
 
-  // Dropdown visibility
+  // Selected feature
+  const [activeId, setActiveId] =
+    useState('overview')
+
+  // Prototype dropdown visibility
   const [prototypeMenuOpen, setPrototypeMenuOpen] =
     useState(false)
 
@@ -202,27 +344,38 @@ function App() {
   const cameraControlsRef = useRef(null)
   const prototypeSelectorRef = useRef(null)
 
-  // Current feature
-  const activeFeature = features.find(
-    (feature) => feature.id === activeId
-  )
+  // ---------------------------------------
+  // ACTIVE PROTOTYPE DATA
+  // ---------------------------------------
 
-  // Current prototype
   const activePrototype = prototypes.find(
     (prototype) => prototype.id === activePrototypeId
   ) || prototypes[0]
+
+  const activeFeatures =
+    featuresByPrototype[activePrototype.id]
+
+  const activeCameraPresets =
+    cameraPresetsByPrototype[activePrototype.id]
+
+  const activeFeature = activeFeatures.find(
+    (feature) => feature.id === activeId
+  ) || activeFeatures[0]
 
   // ---------------------------------------
   // CAMERA NAVIGATION
   // ---------------------------------------
 
   const moveToFeature = (featureId) => {
+    const preset = activeCameraPresets[featureId]
+
+    if (!preset) return
+
     setActiveId(featureId)
 
-    const preset = cameraPresets[featureId]
     const controls = cameraControlsRef.current
 
-    if (!preset || !controls) return
+    if (!controls) return
 
     controls.setLookAt(
       ...preset.position,
@@ -236,29 +389,28 @@ function App() {
   // ---------------------------------------
 
   const switchPrototype = (prototypeId) => {
-    // Close dropdown
     setPrototypeMenuOpen(false)
 
-    // Do nothing if selecting the current model
     if (prototypeId === activePrototypeId) return
 
-    // Load selected prototype
+    // Change the selected model
     setActivePrototypeId(prototypeId)
 
-    // Reset selected feature
+    // Start each model on its Overview
     setActiveId('overview')
 
-    // Reset camera to overview position
-    const controls = cameraControlsRef.current
-    const preset = cameraPresets.overview
+    const preset =
+      cameraPresetsByPrototype[prototypeId]?.overview
 
-    if (controls) {
-      controls.setLookAt(
-        ...preset.position,
-        ...preset.target,
-        true
-      )
-    }
+    const controls = cameraControlsRef.current
+
+    if (!preset || !controls) return
+
+    controls.setLookAt(
+      ...preset.position,
+      ...preset.target,
+      true
+    )
   }
 
   // ---------------------------------------
@@ -283,15 +435,26 @@ function App() {
       }
     }
 
-    document.addEventListener('pointerdown', handleOutsideClick)
-    document.addEventListener('keydown', handleEscape)
+    document.addEventListener(
+      'pointerdown',
+      handleOutsideClick
+    )
+
+    document.addEventListener(
+      'keydown',
+      handleEscape
+    )
 
     return () => {
       document.removeEventListener(
         'pointerdown',
         handleOutsideClick
       )
-      document.removeEventListener('keydown', handleEscape)
+
+      document.removeEventListener(
+        'keydown',
+        handleEscape
+      )
     }
   }, [prototypeMenuOpen])
 
@@ -306,7 +469,7 @@ function App() {
       <div className="scene">
         <Canvas
           camera={{
-            position: cameraPresets.overview.position,
+            position: INITIAL_CAMERA.position,
             fov: 45
           }}
         >
@@ -318,7 +481,9 @@ function App() {
           />
 
           {/* Dynamic model loading */}
-          <ModelErrorBoundary key={activePrototype.modelPath}>
+          <ModelErrorBoundary
+            key={activePrototype.modelPath}
+          >
             <Suspense
               fallback={
                 <Html center>
@@ -335,7 +500,9 @@ function App() {
             </Suspense>
           </ModelErrorBoundary>
 
-          <CameraRig controlsRef={cameraControlsRef} />
+          <CameraRig
+            controlsRef={cameraControlsRef}
+          />
         </Canvas>
       </div>
 
@@ -367,7 +534,9 @@ function App() {
               setPrototypeMenuOpen(!prototypeMenuOpen)
             }
           >
-            <span className="prototype-symbol">◇</span>
+            <span className="prototype-symbol">
+              ◇
+            </span>
 
             <span className="prototype-text">
               <span className="small-label">
@@ -417,7 +586,9 @@ function App() {
                   </span>
 
                   {activePrototypeId === prototype.id && (
-                    <span className="option-check">✓</span>
+                    <span className="option-check">
+                      ✓
+                    </span>
                   )}
                 </button>
               ))}
@@ -430,7 +601,7 @@ function App() {
           className="feature-navigation"
           aria-label="Explore features"
         >
-          {features.map((feature) => (
+          {activeFeatures.map((feature) => (
             <button
               key={feature.id}
               type="button"
@@ -438,7 +609,9 @@ function App() {
                 activeId === feature.id ? 'active' : ''
               }`}
               aria-pressed={activeId === feature.id}
-              onClick={() => moveToFeature(feature.id)}
+              onClick={() =>
+                moveToFeature(feature.id)
+              }
             >
               <span className="nav-number">
                 {feature.number}
@@ -453,7 +626,7 @@ function App() {
         <section
           className="info-panel glass"
           aria-live="polite"
-          key={activeFeature.id}
+          key={`${activePrototypeId}-${activeFeature.id}`}
         >
           <div className="info-heading">
             <h2>{activeFeature.label}</h2>
@@ -466,7 +639,9 @@ function App() {
         {/* BOTTOM-LEFT INTERACTION HINT */}
         <div className="interaction-hint">
           <span className="mouse-icon"></span>
-          <span>Drag to explore · Scroll to zoom</span>
+          <span>
+            Drag to explore · Scroll to zoom
+          </span>
         </div>
 
       </div>

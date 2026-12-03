@@ -54,7 +54,6 @@ button {
   inset: 0;
   z-index: 2;
 
-  /* Allow mouse interactions through empty UI areas */
   pointer-events: none;
 }
 
@@ -68,6 +67,7 @@ button {
   display: inline-block;
   width: 55px;
   height: 2px;
+
   background: linear-gradient(
     to right,
     #9fc58c,
@@ -152,6 +152,7 @@ button {
   padding: 16px 25px;
 
   background: rgba(225, 245, 225, 0.055);
+
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
 
